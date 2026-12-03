@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سایت درخواست‌ها</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap');
+  * { box-sizing: border-box; font-family: 'Vazirmatn', Tahoma, sans-serif; margin: 0; padding: 0; }
+  body { background: #0d1117; color: #c9d1d9; min-height: 100vh; }
+  .hero-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; background-image: url('static/a.jpg'); background-size: cover; background-position: center; opacity: 0.5; }
+  .top-header { position: fixed; top: 1cm; left: 1cm; right: 1cm; height: 60px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; border-radius: 12px; background: rgba(22, 27, 34, 0.8); border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(12px); z-index: 100; flex-wrap: wrap; }
+  .nav-links { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .nav-links a, .btn { text-decoration: none; font-size: 14px; font-weight: 700; padding: 8px 16px; border-radius: 8px; color: #c9d1d9; background: rgba(255,255,255,0.05); cursor: pointer; border: none; transition: 0.2s; }
+  .nav-links a:hover, .btn:hover { background: rgba(255,255,255,0.1); }
+  .btn-green { background: #2ea043 !important; color: #fff !important; }
+  .btn-danger { background: #da3633 !important; color: #fff !important; }
+  .btn-red-glow { background: #ff0000 !important; color: #fff !important; box-shadow: 0 0 10px rgba(255,0,0,0.5); border: 1px solid #ff4444; }
+  .content-wrapper { padding: 2.5cm 1cm 1cm 1cm; display: flex; justify-content: center; align-items: flex-start; }
+  .glass-card { width: 100%; max-width: 800px; padding: 24px; border-radius: 16px; background: rgba(22, 27, 34, 0.85); border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(16px); margin-bottom: 20px; }
+  h1 { font-size: 24px; margin-bottom: 20px; text-align: center; }
+  input, textarea, select { width: 100%; padding: 12px; margin-bottom: 16px; border-radius: 8px; border: 1px solid rgba(128,128,128,0.3); font-size: 14px; background: rgba(0,0,0,0.3); color: inherit; }
+  .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
+  .badge-wait { background: #d29922; color: #fff; }
+  .badge-ok { background: #2ea043; color: #fff; }
+  .badge-no { background: #da3633; color: #fff; }
+  .request-item { border-bottom: 1px solid rgba(128,128,128,0.2); padding: 16px 0; }
+  .reply-box { margin-top: 10px; padding: 12px; border-radius: 8px; background: rgba(88, 166, 255, 0.1); border-right: 3px solid #58a6ff; font-size: 14px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+  <div class="hero-bg"></div>
+  <header class="top-header">
+    <div class="nav-links">
+      <a href="#" onclick="showPage('home')">🏠 خانه</a>
+      <a href="#" onclick="showPage('submit')">📝 ثبت درخواست</a>
+      <a href="#" onclick="showPage('my-req')">📋 درخواست‌های شما</a>
+    </div>
+    <div class="nav-links">
+      <a href="#" class="btn-red-glow" onclick="showPage('dev-login')">💻 پاسخ به بقیه (برنامه‌نویس)</a>
+    </div>
+  </header>
+
+  <div class="content-wrapper">
+    <div class="glass-card" id="page-content"></div>
+  </div>
+
+<script>
+  let requests = JSON.parse(localStorage.getItem('requests') || '[]');
+  let isDev = false;
+
+  function showPage(page) {
+    const content = document.getElementById('page-content');
+    if (page === 'home') {
+      content.innerHTML = `<h1>به سایت درخواست‌ها خوش آمدید</h1><p style="text-align:center;">برای ثبت درخواست از منوی بالا استفاده کنید.</p>`;
+    } else if (page === 'submit') {
+      content.innerHTML = `<h1>📝 ثبت درخواست</h1>
+        <form onsubmit="addRequest(event)">
+          <input type="text" id="req-title" placeholder="عنوان" required>
+          <input type="text" id="req-address" placeholder="آدرس" required>
+          <textarea id="req-details" placeholder="جزئیات" required></textarea>
+          <button class="btn btn-green" type="submit" style="width:100%;">ارسال</button>
+        </form>`;
+    } else if (page === 'my-req') {
+      let html = `<h1>📋 درخواست‌های شما</h1>`;
+      if (requests.length === 0) html += `<p style="text-align:center;">هیچ درخواستی ندارید.</p>`;
+      requests.forEach((r, i) => {
+        html += `<div class="request-item">
+          <span class="badge ${r.status === 'انجام شد' ? 'badge-ok' : 'badge-wait'}">${r.status}</span>
+          <h3>${r.title}</h3>
+          <p>📍 آدرس: ${r.address}</p>
+          <p>📝 جزئیات: ${r.details}</p>
+          ${r.reply ? `<div class="reply-box">📩 پاسخ: ${r.reply}</div>` : ''}
+        </div>`;
+      });
+      content.innerHTML = html;
+    } else if (page === 'dev-login') {
+      content.innerHTML = `<h1 style="color:#ff4444;">🔐 ورود برنامه‌نویس</h1>
+        <input type="password" id="dev-pass" placeholder="رمز">
+        <button class="btn btn-red-glow" onclick="checkDev()" style="width:100%;">ورود</button>`;
+    } else if (page === 'dev-panel' && isDev) {
+      let html = `<h1 style="color:#ff4444;">💻 پنل برنامه‌نویس</h1>`;
+      requests.forEach((r, i) => {
+        html += `<div class="request-item" style="border-right:4px solid #ff4444; padding-right:10px;">
+          <h3>${r.title}</h3>
+          <input type="text" id="reply-${i}" placeholder="پاسخ..." value="${r.reply || ''}">
+          <button class="btn btn-green" onclick="replyReq(${i})">ارسال پاسخ</button>
+        </div>`;
+      });
+      content.innerHTML = html;
+    }
+  }
+
+  function addRequest(e) {
+    e.preventDefault();
+    const title = document.getElementById('req-title').value;
+    const address = document.getElementById('req-address').value;
+    const details = document.getElementById('req-details').value;
+    requests.unshift({ title, address, details, status: 'در انتظار', reply: '' });
+    localStorage.setItem('requests', JSON.stringify(requests));
+    alert('ثبت شد!');
+    showPage('my-req');
+  }
+
+  function checkDev() {
+    if (document.getElementById('dev-pass').value === '835556') {
+      isDev = true;
+      showPage('dev-panel');
+    } else {
+      alert('رمز اشتباهه!');
+    }
+  }
+
+  function replyReq(index) {
+    const reply = document.getElementById(`reply-${index}`).value;
+    requests[index].reply = reply;
+    requests[index].status = 'انجام شد';
+    localStorage.setItem('requests', JSON.stringify(requests));
+    alert('پاسخ ارسال شد!');
+    showPage('dev-panel');
+  }
+
+  showPage('home');
+</script>
+</body>
+</html>
